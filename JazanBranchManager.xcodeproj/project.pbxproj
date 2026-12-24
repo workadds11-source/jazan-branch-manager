@@ -1,0 +1,154 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+/* Begin PBXBuildFile section */
+		357C51C5388B4040AF1CCE97 /* JazanBranchManagerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 799A76D70E1247388EEFA453 /* JazanBranchManagerApp.swift */; };
+		BEC988320BCB48BD874A601A /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13DA9FDE0E7E495EB77D3064 /* ContentView.swift */; };
+		DD4F8247A7AE434F96D867D4 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2210A848F21494E822C92D3 /* Models.swift */; };
+		16458A8FD29148E5A0DB941B /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA8111ED6D8E44A49CDB3D20 /* Store.swift */; };
+		76C81ADA23F145779DBB650D /* Helpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6134B1FAF5A64FDB9986125C /* Helpers.swift */; };
+		FD2BEB57E8294BD3B518494A /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C155F1770DC463BA3463FA8 /* HomeView.swift */; };
+		2D636C2052904F19A6BFB0F0 /* IncidentsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B28E46B03F40BDB0621BE2 /* IncidentsView.swift */; };
+		B545E5C8337441339C1EF0AC /* SitesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54E0AAB462214703B38B3127 /* SitesView.swift */; };
+		70905C9E2B1D4A1596343923 /* DailyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37AB90D067454454A2C35D45 /* DailyView.swift */; };
+		E91FF6410AF44F42918B6829 /* MoreViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 714D99938105421BAD3C64B3 /* MoreViews.swift */; };
+		703811734D9144CEA5A7F0D4 /* ReportsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E9C48FA58AD4336AA8CB47A /* ReportsView.swift */; };
+		402382354E264BFFBE8046AE /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6A3B45CF4C694ECBAC64CF26 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+/* Begin PBXFileReference section */
+		799A76D70E1247388EEFA453 /* JazanBranchManagerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JazanBranchManagerApp.swift; sourceTree = "<group>"; };
+		13DA9FDE0E7E495EB77D3064 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A2210A848F21494E822C92D3 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		DA8111ED6D8E44A49CDB3D20 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		6134B1FAF5A64FDB9986125C /* Helpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Helpers.swift; sourceTree = "<group>"; };
+		9C155F1770DC463BA3463FA8 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		92B28E46B03F40BDB0621BE2 /* IncidentsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IncidentsView.swift; sourceTree = "<group>"; };
+		54E0AAB462214703B38B3127 /* SitesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SitesView.swift; sourceTree = "<group>"; };
+		37AB90D067454454A2C35D45 /* DailyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyView.swift; sourceTree = "<group>"; };
+		714D99938105421BAD3C64B3 /* MoreViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoreViews.swift; sourceTree = "<group>"; };
+		6E9C48FA58AD4336AA8CB47A /* ReportsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportsView.swift; sourceTree = "<group>"; };
+		6A3B45CF4C694ECBAC64CF26 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C931F5ECC7D34738B8B56282 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C5C77F34379142CB85FDC156 /* JazanBranchManager.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JazanBranchManager.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+/* Begin PBXFrameworksBuildPhase section */
+		69972914C62B497B8EEF8383 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+/* Begin PBXGroup section */
+		2BB8B561D4D742ADA6352721 = {isa = PBXGroup; children = (8122C58A99AB4DB4B269B0A2 /* JazanBranchManager */, C5C77F34379142CB85FDC156 /* Products */); sourceTree = "<group>"; };
+		8122C58A99AB4DB4B269B0A2 /* JazanBranchManager */ = {isa = PBXGroup; children = (
+				799A76D70E1247388EEFA453 /* JazanBranchManagerApp.swift */,
+				13DA9FDE0E7E495EB77D3064 /* ContentView.swift */,
+				A2210A848F21494E822C92D3 /* Models.swift */,
+				DA8111ED6D8E44A49CDB3D20 /* Store.swift */,
+				6134B1FAF5A64FDB9986125C /* Helpers.swift */,
+				9C155F1770DC463BA3463FA8 /* HomeView.swift */,
+				92B28E46B03F40BDB0621BE2 /* IncidentsView.swift */,
+				54E0AAB462214703B38B3127 /* SitesView.swift */,
+				37AB90D067454454A2C35D45 /* DailyView.swift */,
+				714D99938105421BAD3C64B3 /* MoreViews.swift */,
+				6E9C48FA58AD4336AA8CB47A /* ReportsView.swift */,
+				6A3B45CF4C694ECBAC64CF26 /* Assets.xcassets */,
+				C931F5ECC7D34738B8B56282 /* Info.plist */,
+			); path = JazanBranchManager; sourceTree = "<group>"; };
+/* End PBXGroup section */
+/* Begin PBXNativeTarget section */
+		315E8935B7EF4947852A9CA5 /* JazanBranchManager */ = {isa = PBXNativeTarget; buildConfigurationList = 19FD8C3747CB4EC9B1C34139; buildPhases = (C189CBE258044191B8BFF22C /* Sources */, 69972914C62B497B8EEF8383 /* Frameworks */, AA301806C6854845B35FDB27 /* Resources */); buildRules = (); dependencies = (); name = JazanBranchManager; productName = JazanBranchManager; productReference = C5C77F34379142CB85FDC156; productType = "com.apple.product-type.application"; };
+/* End PBXNativeTarget section */
+/* Begin PBXProject section */
+		1E3884A864BD43E9924FFA3C /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1500; LastUpgradeCheck = 1500; TargetAttributes = {315E8935B7EF4947852A9CA5 = {CreatedOnToolsVersion = 15.0; }; }; }; buildConfigurationList = 445AD01488A04941B0A96BDF; compatibilityVersion = "Xcode 14.0"; developmentRegion = ar; hasScannedForEncodings = 0; knownRegions = (ar, Base); mainGroup = 2BB8B561D4D742ADA6352721; productRefGroup = 2BB8B561D4D742ADA6352721; projectDirPath = ""; projectRoot = ""; targets = (315E8935B7EF4947852A9CA5 /* JazanBranchManager */); };
+/* End PBXProject section */
+/* Begin PBXResourcesBuildPhase section */
+		AA301806C6854845B35FDB27 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (402382354E264BFFBE8046AE /* Assets.xcassets in Resources */); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+/* Begin PBXSourcesBuildPhase section */
+		C189CBE258044191B8BFF22C /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
+				357C51C5388B4040AF1CCE97 /* JazanBranchManagerApp.swift in Sources */,
+				BEC988320BCB48BD874A601A /* ContentView.swift in Sources */,
+				DD4F8247A7AE434F96D867D4 /* Models.swift in Sources */,
+				16458A8FD29148E5A0DB941B /* Store.swift in Sources */,
+				76C81ADA23F145779DBB650D /* Helpers.swift in Sources */,
+				FD2BEB57E8294BD3B518494A /* HomeView.swift in Sources */,
+				2D636C2052904F19A6BFB0F0 /* IncidentsView.swift in Sources */,
+				B545E5C8337441339C1EF0AC /* SitesView.swift in Sources */,
+				70905C9E2B1D4A1596343923 /* DailyView.swift in Sources */,
+				E91FF6410AF44F42918B6829 /* MoreViews.swift in Sources */,
+				703811734D9144CEA5A7F0D4 /* ReportsView.swift in Sources */,
+			); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+/* Begin XCBuildConfiguration section */
+		E33B68CE8B4A484E887A85A8 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = JazanBranchManager/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mosab.jazanbranchmanager;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			}; name = Debug; };
+		0F3788B3D5E54FFB9EDB54D4 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = JazanBranchManager/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mosab.jazanbranchmanager;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			}; name = Release; };
+		CCBAB15A110F42D6838BB48A /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = JazanBranchManager/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mosab.jazanbranchmanager;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			}; name = Debug; };
+		4410145429A84B0CA20DDA72 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = JazanBranchManager/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mosab.jazanbranchmanager;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			}; name = Release; };
+/* End XCBuildConfiguration section */
+/* Begin XCConfigurationList section */
+		445AD01488A04941B0A96BDF = {isa = XCConfigurationList; buildConfigurations = (E33B68CE8B4A484E887A85A8 /* Debug */, 0F3788B3D5E54FFB9EDB54D4 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		19FD8C3747CB4EC9B1C34139 = {isa = XCConfigurationList; buildConfigurations = (CCBAB15A110F42D6838BB48A /* Debug */, 4410145429A84B0CA20DDA72 /* Release */); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = 1E3884A864BD43E9924FFA3C /* Project object */;
+}
