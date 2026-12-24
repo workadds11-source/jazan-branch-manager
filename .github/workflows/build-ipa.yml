@@ -1,0 +1,38 @@
+name: Build unsigned IPA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore app icon from base64
+        run: base64 -D -i JazanBranchManager/Assets.xcassets/AppIcon.appiconset/icon-1024.png.b64 -o JazanBranchManager/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project JazanBranchManager.xcodeproj -scheme JazanBranchManager \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package unsigned IPA
+        run: |
+          APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -r JazanBranchManager-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JazanBranchManager-unsigned-ipa
+          path: JazanBranchManager-unsigned.ipa
+      - name: Publish release with IPA
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: unsigned-ipa-${{ github.run_number }}
+          name: JazanBranchManager unsigned IPA #${{ github.run_number }}
+          files: JazanBranchManager-unsigned.ipa
