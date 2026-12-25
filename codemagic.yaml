@@ -7,12 +7,35 @@ workflows:
       xcode: latest
     scripts:
       - name: Restore icon
-        script: base64 -D -i JazanBranchManager/Assets.xcassets/AppIcon.appiconset/icon-1024.png.b64 -o JazanBranchManager/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+        script: |
+          set -euo pipefail
+          base64 -D -i JazanBranchManager/Assets.xcassets/AppIcon.appiconset/icon-1024.png.b64 -o JazanBranchManager/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+          ls -lh JazanBranchManager/Assets.xcassets/AppIcon.appiconset/icon-1024.png
       - name: Build unsigned
         script: |
+          set -euo pipefail
           xcodebuild -project JazanBranchManager.xcodeproj -scheme JazanBranchManager -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          echo "=== Build products ==="
+          ls -la build/Build/Products/Release-iphoneos/ || true
+          find build/Build/Products -maxdepth 3 -print || true
           APP=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)
-          mkdir -p Payload && cp -R "$APP" Payload/
-          zip -r JazanBranchManager-unsigned.ipa Payload
+          if [ -z "$APP" ] || [ ! -d "$APP" ]; then
+            echo "ERROR: no .app found in build/Build/Products/Release-iphoneos"
+            exit 1
+          fi
+          echo "App bundle: $APP"
+          ls -la "$APP"
+          rm -rf Payload JazanBranchManager-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry JazanBranchManager-unsigned.ipa Payload
+          SIZE=$(stat -f%z JazanBranchManager-unsigned.ipa)
+          echo "IPA size: $SIZE bytes"
+          ls -lh JazanBranchManager-unsigned.ipa
+          if [ "$SIZE" -le 102400 ]; then
+            echo "ERROR: IPA is $SIZE bytes (<=100KB), build product is missing or empty"
+            exit 1
+          fi
+          unzip -l JazanBranchManager-unsigned.ipa | head -30
     artifacts:
       - JazanBranchManager-unsigned.ipa
