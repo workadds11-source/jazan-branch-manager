@@ -1,4 +1,6 @@
 import SwiftUI
+import Vision
+import UIKit
 
 // Generic list shell
 struct SectionList<Content: View>: View {
@@ -224,36 +226,129 @@ struct WorkersView: View {
     }
 }
 
-// MARK: Campaigns
+// MARK: Campaigns — بوسترات إعلانية من الإدارة تُركّب على لوحات الشبكة
 struct CampaignForm: View {
     @EnvironmentObject var store: Store
     @Environment(\.dismiss) var dismiss
     @State var campaign: Campaign
     let isNew: Bool
+    @State private var posterCountText = ""
+    @State private var designCountText = ""
+    @State private var ocrMessage = ""
+
+    var matchingSites: [PlateSite] { store.sites(inNetwork: campaign.network) }
+
+    func runOCR() {
+        guard let data = campaign.photoData, let image = UIImage(data: data),
+              let cg = image.cgImage else { return }
+        let request = VNRecognizeTextRequest { req, _ in
+            let texts = (req.results as? [VNRecognizedTextObservation] ?? [])
+                .compactMap { $0.topCandidates(1).first?.string }
+            DispatchQueue.main.async {
+                if texts.isEmpty {
+                    ocrMessage = "لم يُقرأ نص واضح من الصورة"
+                } else {
+                    let joined = texts.joined(separator: " — ")
+                    campaign.notes = campaign.notes.isEmpty ? joined : campaign.notes + "\n" + joined
+                    ocrMessage = "تمت قراءة النص وإضافته للملاحظات، راجعه وعدّل الحقول"
+                }
+            }
+        }
+        request.recognitionLevel = .accurate
+        request.recognitionLanguages = ["ar-SA", "en-US"]
+        DispatchQueue.global(qos: .userInitiated).async {
+            try? VNImageRequestHandler(cgImage: cg, options: [:]).perform([request])
+        }
+    }
+
     var body: some View {
         Form {
-            TextField("اسم الحملة", text: $campaign.name)
-            TextField("الشبكة", text: $campaign.network)
-            DatePicker("تاريخ البداية", selection: $campaign.startDate, displayedComponents: .date)
-            DatePicker("تاريخ النهاية", selection: $campaign.endDate, displayedComponents: .date)
-            LabeledContent("المدة", value: "\(campaign.weeks) أسبوع")
-            Picker("الحالة", selection: $campaign.manualStatus) {
-                Text("تلقائي").tag("")
-                ForEach(Options.campaignStatuses, id: \.self) { Text($0).tag($0) }
+            Section("بيانات الحملة (من الإدارة)") {
+                TextField("اسم العميل", text: $campaign.name)
+                TextField("رقم الشبكة", text: $campaign.network)
+                TextField("رقم البوستر", text: $campaign.posterNumber)
+                TextField("عدد البوستر", text: $posterCountText).keyboardType(.numberPad)
+                TextField("عدد التصاميم", text: $designCountText).keyboardType(.numberPad)
+                Picker("الحالة", selection: $campaign.manualStatus) {
+                    ForEach(Options.campaignStatuses, id: \.self) { Text($0).tag($0) }
+                }
+                TextField("ملاحظات", text: $campaign.notes, axis: .vertical)
             }
-            Text("عند إضافة حملة أحدث في نفس الشبكة تُصنّف القديمة تلقائياً منتهية / قديمة.")
+            Section("التركيب") {
+                DatePicker("تاريخ التركيب", selection: $campaign.installDate, displayedComponents: .date)
+                DatePicker("تاريخ البداية", selection: $campaign.startDate, displayedComponents: .date)
+                DatePicker("تاريخ النهاية", selection: $campaign.endDate, displayedComponents: .date)
+                LabeledContent("المدة", value: "\(campaign.weeks) أسبوع")
+                Picker("الفريق", selection: $campaign.team) {
+                    ForEach(Options.teams, id: \.self) { Text($0).tag($0) }
+                }
+            }
+            Section("العمال المسؤولون عن التركيب") {
+                if store.data.workers.isEmpty {
+                    Text("أضف عمالاً أولاً من خانة العمال").foregroundStyle(.secondary)
+                }
+                ForEach(store.data.workers) { w in
+                    Button {
+                        if campaign.workerNames.contains(w.name) {
+                            campaign.workerNames.removeAll { $0 == w.name }
+                        } else { campaign.workerNames.append(w.name) }
+                    } label: {
+                        HStack {
+                            Text(w.name).foregroundStyle(.primary)
+                            Spacer()
+                            if campaign.workerNames.contains(w.name) {
+                                Image(systemName: "checkmark").foregroundStyle(Theme.purple)
+                            }
+                        }
+                    }
+                }
+            }
+            Section("لوحات الشبكة المرتبطة") {
+                if campaign.network.isEmpty {
+                    Text("اكتب رقم الشبكة لتظهر اللوحات المرتبطة").foregroundStyle(.secondary)
+                } else if matchingSites.isEmpty {
+                    Text("لا لوحات مسجلة في شبكة \(campaign.network) بعد").foregroundStyle(.secondary)
+                } else {
+                    Text("\(matchingSites.count) لوحة إعلانية في شبكة \(campaign.network)")
+                        .foregroundStyle(Theme.purple)
+                    ForEach(matchingSites) { site in
+                        Text("لوحة \(site.plateNumber) — \(site.locationName)")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Section("استيراد من صورة") {
+                PhotoField(title: "صورة الحملة / البوستر", data: $campaign.photoData)
+                if campaign.photoData != nil {
+                    Button { runOCR() } label: {
+                        Label("قراءة النص من الصورة (OCR)", systemImage: "text.viewfinder")
+                    }
+                }
+                if !ocrMessage.isEmpty {
+                    Text(ocrMessage).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Text("عند نزول حملة أحدث في نفس الشبكة تُصنّف القديمة تلقائياً منتهية، وتظهر الحملة الحالية على لوحات الشبكة في قائمة المواقع.")
                 .font(.caption).foregroundStyle(.secondary)
         }
+        .onAppear {
+            posterCountText = campaign.posterCount == 0 ? "" : String(campaign.posterCount)
+            designCountText = campaign.designCount == 0 ? "" : String(campaign.designCount)
+        }
         .navigationTitle(isNew ? "حملة جديدة" : "تعديل حملة")
-        .toolbar { ToolbarItem(placement: .confirmationAction) {
-            Button("حفظ") {
-                if isNew { store.data.campaigns.append(campaign) }
-                else if let i = store.data.campaigns.firstIndex(where: { $0.id == campaign.id }) {
-                    store.data.campaigns[i] = campaign
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("حفظ") {
+                    campaign.posterCount = Int(posterCountText) ?? 0
+                    campaign.designCount = Int(designCountText) ?? 0
+                    if isNew { store.data.campaigns.append(campaign) }
+                    else if let i = store.data.campaigns.firstIndex(where: { $0.id == campaign.id }) {
+                        store.data.campaigns[i] = campaign
+                    }
+                    dismiss()
                 }
-                dismiss()
             }
-        } }
+        }
     }
 }
 
@@ -264,14 +359,33 @@ struct CampaignsView: View {
     var filtered: [Campaign] {
         store.data.campaigns.filter {
             (filter == "الكل" || store.campaignStatus($0) == filter) &&
-            (query.isEmpty || $0.name.contains(query) || $0.network.contains(query))
+            (query.isEmpty || $0.name.contains(query) || $0.network.contains(query)
+             || $0.posterNumber.contains(query) || $0.notes.contains(query))
+        }
+    }
+    let headers = ["اسم العميل", "رقم الشبكة", "رقم البوستر", "عدد البوستر", "عدد التصاميم",
+                   "الحالة", "الفريق", "العمال", "تاريخ التركيب", "البداية", "النهاية", "ملاحظات"]
+    var rows: [[String]] {
+        filtered.map { c in
+            [c.name, c.network, c.posterNumber, "\(c.posterCount)", "\(c.designCount)",
+             store.campaignStatus(c), c.team, c.workerNames.joined(separator: "، "),
+             fmtDate(c.installDate), fmtDate(c.startDate), fmtDate(c.endDate), c.notes]
         }
     }
     var body: some View {
         SectionList(title: "الحملات الإعلانية", query: $query,
-                    headers: ["الحملة", "الشبكة", "البداية", "النهاية", "الأسابيع", "الحالة"],
-                    rows: filtered.map { [$0.name, $0.network, fmtDate($0.startDate), fmtDate($0.endDate),
-                                          "\($0.weeks)", store.campaignStatus($0)] },
+                    headers: headers, rows: rows,
+                    onImport: { parsed in
+                        for r in parsed.dropFirst() where r.count >= 6 {
+                            var c = Campaign()
+                            c.name = r[0]; c.network = r[1]; c.posterNumber = r[2]
+                            c.posterCount = Int(r[3]) ?? 0; c.designCount = Int(r[4]) ?? 0
+                            c.manualStatus = Options.campaignStatuses.contains(r[5]) ? r[5] : "جاري التركيب"
+                            if r.count > 6 { c.team = r[6] }
+                            if r.count > 11 { c.notes = r[11] }
+                            store.data.campaigns.append(c)
+                        }
+                    },
                     addForm: { AnyView(CampaignForm(campaign: Campaign(), isNew: true)) }) {
             Picker("الحالة", selection: $filter) {
                 Text("الكل").tag("الكل")
@@ -279,10 +393,16 @@ struct CampaignsView: View {
             }.pickerStyle(.segmented)
             ForEach(filtered) { c in
                 NavigationLink { CampaignForm(campaign: c, isNew: false) } label: {
-                    VStack(alignment: .leading) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(c.name).bold()
-                        Text("شبكة \(c.network) • \(c.weeks) أسبوع • \(store.campaignStatus(c))")
+                        Text("شبكة \(c.network) • بوستر \(c.posterNumber) • \(c.posterCount) بوستر • \(c.designCount) تصميم")
                             .font(.caption).foregroundStyle(.secondary)
+                        Text("\(store.campaignStatus(c)) • \(store.sites(inNetwork: c.network).count) لوحة مرتبطة • \(c.team)")
+                            .font(.caption).foregroundStyle(Theme.purple)
+                        if !c.workerNames.isEmpty {
+                            Text(c.workerNames.joined(separator: "، "))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
                     }
                 }
             }

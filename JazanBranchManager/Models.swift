@@ -2,8 +2,9 @@ import Foundation
 
 struct Incident: Identifiable, Codable, Hashable {
     var id = UUID()
-    var plateNumber: String = ""
+    var plateNumber: String = "" // رقم اللوحة الإعلانية
     var plateType: String = ""
+    var network: String = "" // رقم الشبكة
     var descriptionText: String = ""
     var location: String = ""
     var status: String = "جاري الإزالة" // تمت الإزالة / جاري الإزالة / ضرر قابل للمعالجة
@@ -16,8 +17,10 @@ struct Incident: Identifiable, Codable, Hashable {
 
 struct PlateSite: Identifiable, Codable, Hashable {
     var id = UUID()
-    var plateNumber: String = ""
+    var plateNumber: String = "" // رقم اللوحة الإعلانية
     var plateType: String = ""
+    var network: String = "" // رقم الشبكة
+    var locationName: String = ""
     var latitude: Double = 16.8892
     var longitude: Double = 42.5511
     var notes: String = ""
@@ -62,21 +65,51 @@ struct DailyTask: Identifiable, Codable, Hashable {
     var longitude: Double = 42.5511
     var previousWork: String = "نظافة"
     var currentWork: String = "نظافة"
-    var branch: String = "جازان"
+    var branch: String = "جيزان"
     var supervisor: String = "مصعب محمد عثمان"
     var responsibleNames: [String] = []
 }
 
 struct Campaign: Identifiable, Codable, Hashable {
     var id = UUID()
-    var name: String = ""
-    var network: String = ""
+    var name: String = "" // اسم العميل
+    var network: String = "" // رقم الشبكة
+    var posterNumber: String = "" // رقم البوستر
+    var posterCount: Int = 0 // عدد البوستر
+    var designCount: Int = 0 // عدد التصاميم
+    var notes: String = "" // ملاحظات
+    var workerNames: [String] = [] // العمال المسؤولون عن التركيب
+    var team: String = "Team 1"
+    var installDate: Date = Date()
+    var photoData: Data? = nil // صورة مستوردة (جاهزة للقراءة OCR)
     var startDate: Date = Date()
     var endDate: Date = Date()
-    var manualStatus: String = "" // "" = تلقائي، أو سارية / جاري التركيب / منتهية / قديمة
+    var manualStatus: String = "جاري التركيب" // تم التركيب / جاري التركيب / تمت الإزالة / منتهية / تعديل
     var weeks: Int {
         let days = Calendar.current.dateComponents([.day], from: startDate, to: endDate).day ?? 0
         return max(1, Int(ceil(Double(max(days, 1)) / 7.0)))
+    }
+    enum CodingKeys: String, CodingKey {
+        case id, name, network, posterNumber, posterCount, designCount, notes,
+             workerNames, team, installDate, photoData, startDate, endDate, manualStatus
+    }
+    init() {}
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        network = try c.decodeIfPresent(String.self, forKey: .network) ?? ""
+        posterNumber = try c.decodeIfPresent(String.self, forKey: .posterNumber) ?? ""
+        posterCount = try c.decodeIfPresent(Int.self, forKey: .posterCount) ?? 0
+        designCount = try c.decodeIfPresent(Int.self, forKey: .designCount) ?? 0
+        notes = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
+        workerNames = try c.decodeIfPresent([String].self, forKey: .workerNames) ?? []
+        team = try c.decodeIfPresent(String.self, forKey: .team) ?? "Team 1"
+        installDate = try c.decodeIfPresent(Date.self, forKey: .installDate) ?? Date()
+        photoData = try c.decodeIfPresent(Data.self, forKey: .photoData)
+        startDate = try c.decodeIfPresent(Date.self, forKey: .startDate) ?? Date()
+        endDate = try c.decodeIfPresent(Date.self, forKey: .endDate) ?? Date()
+        manualStatus = try c.decodeIfPresent(String.self, forKey: .manualStatus) ?? "جاري التركيب"
     }
 }
 
@@ -97,6 +130,47 @@ enum Options {
     static let custodyStatuses = ["تم الاستلام", "تم التسوية"]
     static let teams = ["Team 1", "Team 2", "Team 3", "Team 4"]
     static let workTypes = ["نظافة", "صيانة كهرباء", "حادث", "تركيب", "إزالة"]
-    static let campaignStatuses = ["سارية", "جاري التركيب", "منتهية / قديمة"]
+    static let campaignStatuses = ["تم التركيب", "جاري التركيب", "تمت الإزالة", "منتهية", "تعديل"]
     static let departments = ["إدارة الصيانة", "إدارة التشغيل", "الإدارة"]
+}
+
+// تحمل البيانات القديمة عند إضافة حقول جديدة
+extension Incident {
+    enum CodingKeys: String, CodingKey {
+        case id, plateNumber, plateType, network, descriptionText, location, status,
+             baseStatus, processingStatus, photoBefore, photoAfter, createdAt
+    }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        plateNumber = try c.decodeIfPresent(String.self, forKey: .plateNumber) ?? ""
+        plateType = try c.decodeIfPresent(String.self, forKey: .plateType) ?? ""
+        network = try c.decodeIfPresent(String.self, forKey: .network) ?? ""
+        descriptionText = try c.decodeIfPresent(String.self, forKey: .descriptionText) ?? ""
+        location = try c.decodeIfPresent(String.self, forKey: .location) ?? ""
+        status = try c.decodeIfPresent(String.self, forKey: .status) ?? "جاري الإزالة"
+        baseStatus = try c.decodeIfPresent(String.self, forKey: .baseStatus) ?? "سليمة"
+        processingStatus = try c.decodeIfPresent(String.self, forKey: .processingStatus) ?? "قيد المعالجة"
+        photoBefore = try c.decodeIfPresent(Data.self, forKey: .photoBefore)
+        photoAfter = try c.decodeIfPresent(Data.self, forKey: .photoAfter)
+        createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
+    }
+}
+
+extension PlateSite {
+    enum CodingKeys: String, CodingKey {
+        case id, plateNumber, plateType, network, locationName, latitude, longitude, notes, status
+    }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        plateNumber = try c.decodeIfPresent(String.self, forKey: .plateNumber) ?? ""
+        plateType = try c.decodeIfPresent(String.self, forKey: .plateType) ?? ""
+        network = try c.decodeIfPresent(String.self, forKey: .network) ?? ""
+        locationName = try c.decodeIfPresent(String.self, forKey: .locationName) ?? ""
+        latitude = try c.decodeIfPresent(Double.self, forKey: .latitude) ?? 16.8892
+        longitude = try c.decodeIfPresent(Double.self, forKey: .longitude) ?? 42.5511
+        notes = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
+        status = try c.decodeIfPresent(String.self, forKey: .status) ?? "سليمة"
+    }
 }

@@ -12,7 +12,7 @@ struct TaskForm: View {
         Form {
             DatePicker("التاريخ", selection: $task.date, displayedComponents: .date)
             Section("اللوحة") {
-                TextField("رقم اللوحة", text: $task.plateNumber)
+                TextField("رقم اللوحة الإعلانية", text: $task.plateNumber)
                 TextField("نوع اللوحة", text: $task.plateType)
                 Picker("التيم", selection: $task.team) {
                     ForEach(Options.teams, id: \.self) { Text($0) }
@@ -44,7 +44,7 @@ struct TaskForm: View {
                             Text(w.name).foregroundStyle(.primary)
                             Spacer()
                             if task.responsibleNames.contains(w.name) {
-                                Image(systemName: "checkmark").foregroundStyle(.blue)
+                                Image(systemName: "checkmark").foregroundStyle(Theme.purple)
                             }
                         }
                     }
@@ -82,7 +82,7 @@ struct DailyView: View {
              || $0.responsibleNames.joined().contains(query))
         }
     }
-    let headers = ["التاريخ", "رقم اللوحة", "نوع اللوحة", "التيم", "الإحداثيات",
+    let headers = ["التاريخ", "رقم اللوحة الإعلانية", "نوع اللوحة", "التيم", "الإحداثيات",
                    "العمل السابق", "العمل الحالي", "الفرع", "المشرف", "المسؤولون"]
     var rows: [[String]] {
         dayTasks.map { [fmtDate($0.date), $0.plateNumber, $0.plateType, $0.team,
@@ -103,7 +103,7 @@ struct DailyView: View {
                             TaskForm(task: t, isNew: false)
                         } label: {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("لوحة \(t.plateNumber) — \(t.team)").bold()
+                                Text("لوحة إعلانية \(t.plateNumber) — \(t.team)").bold()
                                 Text("\(t.previousWork) ← \(t.currentWork) • \(t.branch)")
                                     .font(.caption).foregroundStyle(.secondary)
                                 if !t.responsibleNames.isEmpty {
@@ -119,7 +119,7 @@ struct DailyView: View {
                     }
                 }
             }
-            .navigationTitle("المهام اليومية")
+            .navigationTitle("حركة أعمال الصيانة اليومية")
             .searchable(text: $query, prompt: "بحث")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -128,7 +128,7 @@ struct DailyView: View {
                             store.data.tasks.append(DailyTask(
                                 date: selectedDate, plateNumber: r[1], plateType: r[2], team: r[3],
                                 previousWork: r[5], currentWork: r[6],
-                                branch: r.count > 7 ? r[7] : "جازان",
+                                branch: r.count > 7 ? r[7] : "جيزان",
                                 supervisor: r.count > 8 ? r[8] : "مصعب محمد عثمان"))
                         }
                     }

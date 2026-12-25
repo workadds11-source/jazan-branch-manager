@@ -11,17 +11,34 @@ struct SiteForm: View {
 
     var body: some View {
         Form {
-            TextField("رقم اللوحة", text: $site.plateNumber)
-            TextField("نوع اللوحة", text: $site.plateType)
-            TextField("خط العرض", text: $latText).keyboardType(.decimalPad)
-            TextField("خط الطول", text: $lonText).keyboardType(.decimalPad)
-            TextField("ملاحظات", text: $site.notes, axis: .vertical)
-            LabeledContent("الحالة", value: site.status)
+            Section("بيانات اللوحة الإعلانية") {
+                TextField("رقم اللوحة الإعلانية", text: $site.plateNumber)
+                TextField("نوع اللوحة", text: $site.plateType)
+                TextField("رقم الشبكة", text: $site.network)
+                TextField("اسم الموقع / الشارع", text: $site.locationName)
+                TextField("خط العرض", text: $latText).keyboardType(.decimalPad)
+                TextField("خط الطول", text: $lonText).keyboardType(.decimalPad)
+                TextField("ملاحظات", text: $site.notes, axis: .vertical)
+                LabeledContent("الحالة", value: site.status)
+            }
+            if let c = store.currentCampaign(for: site) {
+                Section("الحملة الحالية على هذه الشبكة") {
+                    LabeledContent("العميل", value: c.name)
+                    LabeledContent("رقم البوستر", value: c.posterNumber)
+                    LabeledContent("حالة الحملة", value: store.campaignStatus(c))
+                }
+            }
+            Section {
+                Button {
+                    openGoogleMaps(lat: Double(latText) ?? site.latitude,
+                                   lon: Double(lonText) ?? site.longitude)
+                } label: { Label("فتح في Google Maps", systemImage: "map.fill") }
+            }
         }
         .onAppear {
             latText = String(site.latitude); lonText = String(site.longitude)
         }
-        .navigationTitle(isNew ? "موقع جديد" : "تعديل موقع")
+        .navigationTitle(isNew ? "موقع لوحة جديد" : "تعديل موقع لوحة")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("حفظ") {
@@ -45,24 +62,37 @@ struct SitesView: View {
     @EnvironmentObject var store: Store
     @State private var query = ""
     @State private var filter = "الكل"
+    @State private var networkFilter = "الكل"
     @State private var mapMode = false
     @State private var adding = false
     @State private var importingKML = false
 
     var filtered: [PlateSite] {
-        store.data.sites.filter {
-            (filter == "الكل" || $0.status == filter) &&
-            (query.isEmpty || $0.plateNumber.contains(query) || $0.plateType.contains(query))
+        store.data.sites.filter { site in
+            let campaign = store.currentCampaign(for: site)
+            return (filter == "الكل" || site.status == filter) &&
+            (networkFilter == "الكل" || site.network == networkFilter) &&
+            (query.isEmpty || site.plateNumber.contains(query) || site.plateType.contains(query)
+             || site.network.contains(query) || site.locationName.contains(query)
+             || (campaign?.name.contains(query) ?? false))
         }
     }
-    let headers = ["رقم اللوحة", "نوع اللوحة", "خط العرض", "خط الطول", "الحالة", "ملاحظات"]
+    let headers = ["رقم اللوحة الإعلانية", "نوع اللوحة", "رقم الشبكة", "الموقع",
+                   "خط العرض", "خط الطول", "الحالة", "العميل الحالي", "حالة الحملة", "ملاحظات"]
     var rows: [[String]] {
-        filtered.map { [$0.plateNumber, $0.plateType, "\($0.latitude)", "\($0.longitude)", $0.status, $0.notes] }
+        filtered.map { site in
+            let c = store.currentCampaign(for: site)
+            return [site.plateNumber, site.plateType, site.network, site.locationName,
+                    "\(site.latitude)", "\(site.longitude)", site.status,
+                    c?.name ?? "", c.map { store.campaignStatus($0) } ?? "", site.notes]
+        }
     }
     var kml: Data {
         var s = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><kml xmlns=\"http://www.opengis.net/kml/2.2\"><Document>"
         for site in filtered {
-            s += "<Placemark><name>\(site.plateNumber)</name><description>\(site.plateType) - \(site.status)</description>"
+            let c = store.currentCampaign(for: site)
+            s += "<Placemark><name>\(site.plateNumber)</name>"
+            s += "<description>شبكة \(site.network) - \(site.plateType) - \(site.status) - \(c?.name ?? "")</description>"
             s += "<Point><coordinates>\(site.longitude),\(site.latitude),0</coordinates></Point></Placemark>"
         }
         return Data((s + "</Document></kml>").utf8)
@@ -79,6 +109,21 @@ struct SitesView: View {
                         Text("خريطة").tag(true)
                     }
                     .pickerStyle(.segmented).frame(width: 160)
+                }
+                .padding(.horizontal)
+                HStack {
+                    Menu {
+                        Button("كل الشبكات") { networkFilter = "الكل" }
+                        ForEach(store.networks, id: \.self) { n in
+                            Button("شبكة \(n)") { networkFilter = n }
+                        }
+                    } label: {
+                        Label(networkFilter == "الكل" ? "رقم الشبكة: الكل" : "شبكة \(networkFilter)",
+                              systemImage: "network")
+                            .padding(.horizontal, 10).padding(.vertical, 6)
+                            .background(Theme.lavender, in: Capsule())
+                    }
+                    Spacer()
                 }
                 .padding(.horizontal)
                 Picker("الحالة", selection: $filter) {
@@ -98,7 +143,7 @@ struct SitesView: View {
                                                                           longitude: site.longitude)) {
                                 Button { openGoogleMaps(lat: site.latitude, lon: site.longitude) } label: {
                                     Image(systemName: "mappin.circle.fill")
-                                        .font(.title).foregroundStyle(.red)
+                                        .font(.title).foregroundStyle(Theme.purple)
                                 }
                             }
                         }
@@ -111,9 +156,13 @@ struct SitesView: View {
                                     SiteForm(site: site, isNew: false)
                                 } label: {
                                     VStack(alignment: .leading, spacing: 4) {
-                                        Text("لوحة \(site.plateNumber) — \(site.plateType)").bold()
-                                        Text("\(site.latitude), \(site.longitude) • \(site.status)")
+                                        Text("لوحة إعلانية \(site.plateNumber) — \(site.plateType)").bold()
+                                        Text("شبكة \(site.network) • \(site.locationName) • \(site.status)")
                                             .font(.caption).foregroundStyle(.secondary)
+                                        if let c = store.currentCampaign(for: site) {
+                                            Text("الحملة: \(c.name) • \(store.campaignStatus(c))")
+                                                .font(.caption).foregroundStyle(Theme.purple)
+                                        }
                                     }
                                 }
                                 Button {
@@ -129,18 +178,19 @@ struct SitesView: View {
                     }
                 }
             }
-            .navigationTitle("مواقع اللوحات")
-            .searchable(text: $query, prompt: "بحث برقم اللوحة")
+            .navigationTitle("مواقع اللوحات الإعلانية")
+            .searchable(text: $query, prompt: "بحث برقم اللوحة الإعلانية أو الشبكة أو العميل")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     HStack(spacing: 14) {
-                        SectionToolbar(title: "مواقع اللوحات", headers: headers, rows: rows) { parsed in
-                            for r in parsed.dropFirst() where r.count >= 4 {
+                        SectionToolbar(title: "مواقع اللوحات الإعلانية", headers: headers, rows: rows) { parsed in
+                            for r in parsed.dropFirst() where r.count >= 6 {
                                 store.data.sites.append(PlateSite(
-                                    plateNumber: r[0], plateType: r[1],
-                                    latitude: Double(r[2]) ?? 0, longitude: Double(r[3]) ?? 0,
-                                    notes: r.count > 5 ? r[5] : "",
-                                    status: r.count > 4 ? r[4] : "سليمة"))
+                                    plateNumber: r[0], plateType: r[1], network: r[2],
+                                    locationName: r[3],
+                                    latitude: Double(r[4]) ?? 0, longitude: Double(r[5]) ?? 0,
+                                    notes: r.count > 9 ? r[9] : "",
+                                    status: r.count > 6 ? r[6] : "سليمة"))
                             }
                         }
                         ShareLink(item: KMLFile(data: kml, filename: "sites.kml"),

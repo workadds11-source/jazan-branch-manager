@@ -18,7 +18,7 @@ struct ReportForm: View {
     var reportText: String {
         var lines = [
             postProcessing ? "تقرير بعد المعالجة" : "تقرير حادث",
-            "رقم اللوحة: \(plateNumber)",
+            "رقم اللوحة الإعلانية: \(plateNumber)",
             "نوع اللوحة: \(plateType)",
             "وقت الحادث: \(fmtDate(incidentTime))",
             "الحي: \(neighborhood)",
@@ -44,8 +44,8 @@ struct ReportForm: View {
 
     var body: some View {
         Form {
-            Section("بيانات اللوحة") {
-                TextField("رقم اللوحة", text: $plateNumber)
+            Section("بيانات اللوحة الإعلانية") {
+                TextField("رقم اللوحة الإعلانية", text: $plateNumber)
                 TextField("نوع اللوحة", text: $plateType)
             }
             Section("بيانات الحادث (تُعبأ تلقائياً من الصورة)") {

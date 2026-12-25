@@ -39,9 +39,24 @@ struct IncidentForm: View {
 
     var body: some View {
         Form {
-            Section("بيانات اللوحة") {
-                TextField("رقم اللوحة", text: $incident.plateNumber)
+            Section("بيانات اللوحة الإعلانية") {
+                if !store.data.sites.isEmpty {
+                    Menu {
+                        ForEach(store.data.sites) { site in
+                            Button("لوحة \(site.plateNumber) — شبكة \(site.network)") {
+                                incident.plateNumber = site.plateNumber
+                                incident.plateType = site.plateType
+                                incident.network = site.network
+                                if incident.location.isEmpty { incident.location = site.locationName }
+                            }
+                        }
+                    } label: {
+                        Label("اختيار لوحة إعلانية من المواقع", systemImage: "mappin.and.ellipse")
+                    }
+                }
+                TextField("رقم اللوحة الإعلانية", text: $incident.plateNumber)
                 TextField("نوع اللوحة", text: $incident.plateType)
+                TextField("رقم الشبكة", text: $incident.network)
                 TextField("الموقع", text: $incident.location)
                 TextField("الوصف", text: $incident.descriptionText, axis: .vertical)
             }
@@ -90,9 +105,9 @@ struct IncidentsView: View {
              || $0.plateType.contains(query))
         }
     }
-    let headers = ["رقم اللوحة", "نوع اللوحة", "الوصف", "الموقع", "الحالة", "القاعدة", "حالة المعالجة"]
+    let headers = ["رقم اللوحة الإعلانية", "نوع اللوحة", "رقم الشبكة", "الوصف", "الموقع", "الحالة", "القاعدة", "حالة المعالجة"]
     var rows: [[String]] {
-        filtered.map { [$0.plateNumber, $0.plateType, $0.descriptionText, $0.location,
+        filtered.map { [$0.plateNumber, $0.plateType, $0.network, $0.descriptionText, $0.location,
                         $0.status, $0.baseStatus, $0.processingStatus] }
     }
 
@@ -109,8 +124,8 @@ struct IncidentsView: View {
                         IncidentForm(incident: inc, isNew: false)
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("لوحة \(inc.plateNumber) — \(inc.plateType)").bold()
-                            Text("\(inc.location) • \(inc.status) • القاعدة \(inc.baseStatus)")
+                            Text("لوحة إعلانية \(inc.plateNumber) — \(inc.plateType)").bold()
+                            Text("شبكة \(inc.network) • \(inc.location) • \(inc.status) • القاعدة \(inc.baseStatus)")
                                 .font(.caption).foregroundStyle(.secondary)
                             Text(inc.processingStatus).font(.caption)
                                 .foregroundStyle(inc.processingStatus == "تمت المعالجة" ? .green : .orange)
@@ -123,14 +138,15 @@ struct IncidentsView: View {
                 }
             }
             .navigationTitle("الحوادث")
-            .searchable(text: $query, prompt: "بحث برقم اللوحة أو الموقع")
+            .searchable(text: $query, prompt: "بحث برقم اللوحة الإعلانية أو الموقع")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     SectionToolbar(title: "الحوادث", headers: headers, rows: rows) { parsed in
-                        for r in parsed.dropFirst() where r.count >= 7 {
+                        for r in parsed.dropFirst() where r.count >= 8 {
                             store.data.incidents.append(Incident(
-                                plateNumber: r[0], plateType: r[1], descriptionText: r[2],
-                                location: r[3], status: r[4], baseStatus: r[5], processingStatus: r[6]))
+                                plateNumber: r[0], plateType: r[1], network: r[2],
+                                descriptionText: r[3], location: r[4], status: r[5],
+                                baseStatus: r[6], processingStatus: r[7]))
                         }
                     }
                 }

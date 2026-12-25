@@ -47,13 +47,13 @@ struct ContentView: View {
             IncidentsView()
                 .tabItem { Label("الحوادث", systemImage: "exclamationmark.triangle.fill") }.tag(1)
             SitesView()
-                .tabItem { Label("مواقع اللوحات", systemImage: "mappin.and.ellipse") }.tag(2)
+                .tabItem { Label("مواقع اللوحات الإعلانية", systemImage: "mappin.and.ellipse") }.tag(2)
             DailyView()
-                .tabItem { Label("المهام اليومية", systemImage: "calendar") }.tag(3)
+                .tabItem { Label("الصيانة اليومية", systemImage: "calendar") }.tag(3)
             MoreView()
                 .tabItem { Label("المزيد", systemImage: "ellipsis.circle.fill") }.tag(4)
         }
-        .tint(Theme.navy)
+        .tint(Theme.purple)
         .environment(\.layoutDirection, .rightToLeft)
     }
 }

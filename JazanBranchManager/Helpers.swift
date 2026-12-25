@@ -5,8 +5,11 @@ import ImageIO
 import CoreLocation
 
 enum Theme {
-    static let navy = Color(red: 0.04, green: 0.11, blue: 0.24)
-    static let gold = Color(red: 0.83, green: 0.63, blue: 0.22)
+    // هوية العربية al arabia — بنفسجي وأبيض
+    static let purple = Color(red: 0.404, green: 0.349, blue: 0.651) // #6759A6
+    static let purpleDark = Color(red: 0.29, green: 0.24, blue: 0.49)
+    static let purpleLight = Color(red: 0.55, green: 0.48, blue: 0.78)
+    static let lavender = Color(red: 0.93, green: 0.92, blue: 0.98)
 }
 
 func fmtDate(_ d: Date) -> String {
@@ -66,7 +69,7 @@ func printHTML(title: String, body: String) {
     let html = """
     <html dir="rtl"><head><meta charset="utf-8"><style>
     body{font-family:-apple-system;font-size:13px} table{width:100%;border-collapse:collapse}
-    td,th{border:1px solid #999;padding:6px;text-align:right} h2{color:#0a1c3d}
+    td,th{border:1px solid #999;padding:6px;text-align:right} h2{color:#6759A6}
     </style></head><body><h2>\(title)</h2>\(body)</body></html>
     """
     let fmt = UIMarkupTextPrintFormatter(markupText: html)
