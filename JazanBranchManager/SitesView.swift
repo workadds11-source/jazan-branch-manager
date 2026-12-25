@@ -1,5 +1,7 @@
 import SwiftUI
 import MapKit
+import CoreLocation
+import UniformTypeIdentifiers
 
 struct SiteForm: View {
     @EnvironmentObject var store: Store

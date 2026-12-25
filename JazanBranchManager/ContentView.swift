@@ -26,12 +26,12 @@ struct MoreView: View {
                 get: { store.moreSection != nil },
                 set: { if !$0 { store.moreSection = nil } })) {
                 switch store.moreSection {
-                case "campaigns": CampaignsView()
-                case "custodies": CustodiesView()
-                case "cars": CarsView()
-                case "workers": WorkersView()
-                case "reports": ReportsView()
-                default: EmptyView()
+                case "campaigns": AnyView(CampaignsView())
+                case "custodies": AnyView(CustodiesView())
+                case "cars": AnyView(CarsView())
+                case "workers": AnyView(WorkersView())
+                case "reports": AnyView(ReportsView())
+                default: AnyView(EmptyView())
                 }
             }
         }

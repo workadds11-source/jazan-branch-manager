@@ -9,9 +9,9 @@ struct SectionList<Content: View>: View {
     let headers: [String]
     let rows: [[String]]
     var onImport: (([[String]]) -> Void)? = nil
+    var addForm: (() -> AnyView)? = nil
     @ViewBuilder var content: Content
     @State private var adding = false
-    var addForm: (() -> AnyView)? = nil
 
     var body: some View {
         List { content }
@@ -47,7 +47,7 @@ struct CustodyForm: View {
             TextField("الغرض من العهدة", text: $custody.purpose)
             TextField("المبلغ", text: $amountText).keyboardType(.decimalPad)
             Picker("الحالة", selection: $custody.status) {
-                ForEach(Options.custodyStatuses, id: \.self) { Text($0) }
+                ForEach(Options.custodyStatuses, id: \.self) { Text($0).tag($0) }
             }
             Toggle("يوجد تاريخ تسوية", isOn: $hasSettlement)
             if hasSettlement {
@@ -180,7 +180,7 @@ struct WorkerForm: View {
             DatePicker("انتهاء الهوية", selection: $worker.idExpiry, displayedComponents: .date)
             DatePicker("انتهاء العقد", selection: $worker.contractExpiry, displayedComponents: .date)
             Picker("الإدارة", selection: $worker.department) {
-                ForEach(Options.departments, id: \.self) { Text($0) }
+                ForEach(Options.departments, id: \.self) { Text($0).tag($0) }
             }
         }
         .navigationTitle(isNew ? "عامل جديد" : "تعديل عامل")
@@ -241,16 +241,19 @@ struct CampaignForm: View {
     func runOCR() {
         guard let data = campaign.photoData, let image = UIImage(data: data),
               let cg = image.cgImage else { return }
+        let notesBinding = $campaign.notes
+        let messageBinding = $ocrMessage
         let request = VNRecognizeTextRequest { req, _ in
             let texts = (req.results as? [VNRecognizedTextObservation] ?? [])
                 .compactMap { $0.topCandidates(1).first?.string }
             DispatchQueue.main.async {
                 if texts.isEmpty {
-                    ocrMessage = "لم يُقرأ نص واضح من الصورة"
+                    messageBinding.wrappedValue = "لم يُقرأ نص واضح من الصورة"
                 } else {
                     let joined = texts.joined(separator: " — ")
-                    campaign.notes = campaign.notes.isEmpty ? joined : campaign.notes + "\n" + joined
-                    ocrMessage = "تمت قراءة النص وإضافته للملاحظات، راجعه وعدّل الحقول"
+                    notesBinding.wrappedValue = notesBinding.wrappedValue.isEmpty
+                        ? joined : notesBinding.wrappedValue + "\n" + joined
+                    messageBinding.wrappedValue = "تمت قراءة النص وإضافته للملاحظات، راجعه وعدّل الحقول"
                 }
             }
         }

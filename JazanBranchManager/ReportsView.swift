@@ -36,8 +36,13 @@ struct ReportForm: View {
         let meta = photoMetadata(data)
         if let d = meta.date { incidentTime = d }
         if let lat = meta.latitude, let lon = meta.longitude {
+            let hoodBinding = $neighborhood
+            let streetBinding = $street
             reverseGeocode(lat: lat, lon: lon) { hood, st in
-                neighborhood = hood; street = st
+                DispatchQueue.main.async {
+                    hoodBinding.wrappedValue = hood
+                    streetBinding.wrappedValue = st
+                }
             }
         }
     }
@@ -69,7 +74,7 @@ struct ReportForm: View {
                     TextField("الأضرار", text: $damages, axis: .vertical)
                 }
                 Picker("الفرقة", selection: $team) {
-                    ForEach(Options.teams, id: \.self) { Text($0) }
+                    ForEach(Options.teams, id: \.self) { Text($0).tag($0) }
                 }
                 TextField("المشرف", text: $supervisor)
             }

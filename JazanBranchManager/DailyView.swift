@@ -15,17 +15,17 @@ struct TaskForm: View {
                 TextField("رقم اللوحة الإعلانية", text: $task.plateNumber)
                 TextField("نوع اللوحة", text: $task.plateType)
                 Picker("التيم", selection: $task.team) {
-                    ForEach(Options.teams, id: \.self) { Text($0) }
+                    ForEach(Options.teams, id: \.self) { Text($0).tag($0) }
                 }
                 TextField("خط العرض", text: $latText).keyboardType(.decimalPad)
                 TextField("خط الطول", text: $lonText).keyboardType(.decimalPad)
             }
             Section("العمل") {
                 Picker("العمل السابق", selection: $task.previousWork) {
-                    ForEach(Options.workTypes, id: \.self) { Text($0) }
+                    ForEach(Options.workTypes, id: \.self) { Text($0).tag($0) }
                 }
                 Picker("العمل الحالي", selection: $task.currentWork) {
-                    ForEach(Options.workTypes, id: \.self) { Text($0) }
+                    ForEach(Options.workTypes, id: \.self) { Text($0).tag($0) }
                 }
                 TextField("الفرع", text: $task.branch)
                 TextField("المشرف المباشر", text: $task.supervisor)

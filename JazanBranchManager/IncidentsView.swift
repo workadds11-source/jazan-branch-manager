@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import UIKit
 
 struct PhotoField: View {
     let title: String
@@ -62,13 +63,13 @@ struct IncidentForm: View {
             }
             Section("الحالة") {
                 Picker("الحالة", selection: $incident.status) {
-                    ForEach(Options.incidentStatuses, id: \.self) { Text($0) }
+                    ForEach(Options.incidentStatuses, id: \.self) { Text($0).tag($0) }
                 }
                 Picker("القاعدة", selection: $incident.baseStatus) {
-                    ForEach(Options.baseStatuses, id: \.self) { Text($0) }
+                    ForEach(Options.baseStatuses, id: \.self) { Text($0).tag($0) }
                 }
                 Picker("حالة المعالجة", selection: $incident.processingStatus) {
-                    ForEach(Options.processingStatuses, id: \.self) { Text($0) }
+                    ForEach(Options.processingStatuses, id: \.self) { Text($0).tag($0) }
                 }
             }
             Section("الصور") {
